@@ -146,19 +146,21 @@ function homeHero(el) {
       const NP = phone ? 10 : 22, sheets = new T.InstancedMesh(new T.PlaneGeometry(.42, .56), std(0xf4f8f6, { roughness: .9, metalness: 0, side: T.DoubleSide }), NP), so = new T.Object3D(), sd = Array.from({ length: NP }, (_, i) => [(((i * 37) % 23) / 23 - .5) * 9, (((i * 53) % 19) / 19 - .5) * 5, (i / NP) * 26, .3 + ((i * 29) % 13) / 13]);
       sheets.userData.flat = true; sheets.frustumCulled = false; scene.add(sheets);
       const fly = (t, s) => { sd.forEach(([x, y, z, v], i) => { const q = ((z + t * v * 1.1 + s * 8) % 26); so.position.set(x + Math.sin(t * v + i) * .6, y + Math.sin(t * .7 * v + i * 2) * .5, -28 + q); so.rotation.set(t * v * .7 + i, t * v * .5 + i * 2, Math.sin(t * v + i)); so.scale.setScalar(Math.min(1, q / 5) * Math.min(1, (26 - q) / 3)); so.updateMatrix(); sheets.setMatrixAt(i, so.matrix); }); sheets.instanceMatrix.needsUpdate = true; };
-      let sp = 0, clear = 0, scrim = '', elH = el.offsetHeight; const litC = new T.Color(0x8ce05a).multiplyScalar(1.3), dimC = new T.Color(0xaab5b1), rows3 = (n) => rows.some((x) => x.k > .5 && x.text.startsWith(n)); const word = el.querySelector('.ht-a .w'), aside = () => { elH = el.offsetHeight; clear = (word.getBoundingClientRect().right / innerWidth) * 2 - 1; }; aside(); addEventListener('resize', aside);
+      let sp = 0, clear = 0, scrim = '', elH = 0, filmH = 1, fp = 0; const inner = el.querySelector('.hero-inner'), film = el.querySelector('.fm'), litC = new T.Color(0x8ce05a).multiplyScalar(1.3), dimC = new T.Color(0xaab5b1), rows3 = (n) => rows.some((x) => x.k > .5 && x.text.startsWith(n)); const word = el.querySelector('.ht-a .w'), aside = () => { elH = inner.offsetHeight + innerHeight * .18; filmH = film.offsetHeight; clear = (word.getBoundingClientRect().right / innerWidth) * 2 - 1; }; aside(); addEventListener('resize', aside);
       return (t, c) => {
         const raw = clamp(scrollY / Math.max(1, elH - innerHeight * 1.05)); sp += (raw - sp) * (CALM ? 1 : .09);
         const s = smooth(sp), intro = CALM ? 1 : 1 - Math.pow(1 - clamp(t / 1.8), 4);
         const halfW = Math.tan((32 * Math.PI) / 360) * 10.5 * cam.aspect, wide = cam.aspect > 1.15;
         if (wide) { world.position.set(lerp(Math.max(halfW * .3, clear * halfW + 1), -halfW * .6, s), lerp(.25, 0, s), 0); world.rotation.y = lerp(-.3, .16, s) + c.mx * .22; world.scale.setScalar(lerp(.35, 1, intro) * lerp(.78, .87, s)); } else { const k = smooth(clamp((sp - .1) * 6)); world.position.set(lerp(-.3, -.75, s), lerp(-1.2, .2, k), -1); world.rotation.y = lerp(-.3, .1, s) + c.mx * .2; world.scale.setScalar(Math.max(.001, k * clamp(cam.aspect * 1.05, .42, .9))); }
+        // past the demo the film takes over: the document lifts away and the camera flies on down the hall behind it
+        fp += (clamp((scrollY - elH + innerHeight * 1.05) / filmH) - fp) * (CALM ? 1 : .09); world.position.y += fp * 7; world.visible = fp < .9;
         world.rotation.x = .06 + c.my * .12; world.rotation.y -= (1 - intro) * 1.5;
         d.userData.update(t); d.position.y = Math.sin(t * .8) * .06;
         fly(t, s);
         rows.forEach((row, i) => { const on = row.btn.getAttribute('aria-pressed') === 'true'; row.k += ((on ? 1 : 0) - row.k) * .12; row.u.t.value = t; row.u.on.value = row.k; const mp = row.k > .5 ? row.t1 : row.t0; if (row.card.material.map !== mp) { row.card.material.map = mp; } row.card.position.y = row.y + Math.sin(t * .9 + i * 1.7) * .05; row.card.scale.setScalar(1 + Math.sin(clamp(row.k) * Math.PI) * .12); row.h.material.opacity = row.k * .4; });
         links.visible = true;
         const dolly = CALM ? 0 : Math.pow(1 - clamp(t / 3.2), 3);
-        place.position.set(wide ? lerp(2.3, -.6, s) : .4, 0, lerp(0, 10, s) - dolly * 13); place.rotation.y = -c.mx * .05; place.scale.x = wide ? 1 : .46;
+        place.position.set(wide ? lerp(2.3, -.6, s) : .4, 0, lerp(0, 10, s) + fp * 7 - dolly * 13); place.rotation.y = -c.mx * .05; place.scale.x = wide ? 1 : .46;
         const sc = (wide ? 1 - s : 1 - clamp(sp * 5) * .85).toFixed(2); if (sc !== scrim) host.style.setProperty('--scrim', scrim = sc); lamp.position.set(Math.sin(t * .5) * 2, .6, 2 - ((t * 2.2) % 26));
         lit.forEach(([name, p]) => { const row = rows3(name); p.material.color.lerp(row ? litC : dimC, .08); });
       };

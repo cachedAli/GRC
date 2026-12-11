@@ -248,7 +248,7 @@ main > .dm { background: var(--black-2); }
 }
 
 /* ---------- 9. home hero ---------- */
-main > .hero { padding: 0 0 18vh; overflow: clip; z-index: 0; background: radial-gradient(70% 46% at 74% 22%, rgb(var(--n2)), transparent 70%), radial-gradient(60% 40% at 16% 76%, rgb(var(--n2)), transparent 72%), var(--night); }
+main > .hero { padding: 0; overflow: clip; z-index: 0; background: radial-gradient(70% 46% at 74% 22%, rgb(var(--n2)), transparent 70%), radial-gradient(60% 40% at 16% 76%, rgb(var(--n2)), transparent 72%), var(--night); }
 html:not(.js) main > .hero { padding-top: 32px; }
 .hero > .rv-stage { position: sticky; inset: 0 auto auto; top: 0; width: 100%; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; }
 .hero > .rv-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--night) 4%, color-mix(in srgb, var(--night) 66%, transparent) 36%, transparent 60%); opacity: var(--scrim, 1); }
@@ -676,7 +676,7 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
 }
 
 /* ---------- 23. the film (home) ---------- */
-.fm { position: relative; overflow: clip; background: var(--night); color: #C9CFD0; padding: clamp(20px, 4vw, 56px) 0 clamp(64px, 8vw, 112px); }
+.fm { position: relative; z-index: 2; overflow: clip; color: #C9CFD0; padding: clamp(20px, 4vw, 56px) 0 clamp(64px, 8vw, 112px); }
 /* the film's own grid floor, carried on past the frame */
 .fm::before { content: ""; position: absolute; inset: auto -40% 0; height: 55%; background: linear-gradient(rgb(var(--a) / .22) 1px, transparent 1px) 0 0 / 100% 56px, linear-gradient(90deg, rgb(var(--a) / .22) 1px, transparent 1px) 50% 0 / 72px 100%; transform: perspective(520px) rotateX(58deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(transparent, #000 40%, transparent); mask-image: linear-gradient(transparent, #000 40%, transparent); pointer-events: none; }
 .fm-frame { position: relative; margin: 0 auto; max-width: min(68rem, calc((100vh - var(--nav-h) - 90px) * 16 / 9)); border-radius: 22px; overflow: hidden; background: rgb(var(--n2)); box-shadow: 0 0 0 1px rgb(var(--mist) / .18), 0 40px 120px -40px rgb(var(--a) / .6), 0 30px 80px -30px rgb(0 0 0 / .8); }
