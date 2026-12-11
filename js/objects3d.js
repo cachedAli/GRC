@@ -19,7 +19,7 @@ const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .3
 const glow = (color, k = .5) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k * .35, roughness: .4 });
 const plastic = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .3, metalness: .1, ...o });
 const metal = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .32, metalness: .62, ...o });
-const M = () => ({ dark: metal(OBJ), deep: metal(new T.Color(LIGHT ? 0x2b2f36 : 0x333c42).lerp(OBJ, .25)), paper: std(0xfbfbf9, { metalness: 0, roughness: .8 }), steel: std(0xe2e6e8, { metalness: 1, roughness: .2 }), teal: plastic(ACC), lime: plastic(LIME), amber: plastic(AMBER), coral: plastic(CORAL) });
+const M = () => ({ dark: metal(OBJ, { metalness: .42 }), deep: metal(OBJ.clone().lerp(new T.Color(0x9fb4b0), LIGHT ? .38 : .3), { metalness: .45 }) /* the second tone: a lighter shade of the studio colour, never near-black */, paper: std(0xfbfbf9, { metalness: 0, roughness: .8 }), steel: std(0xe2e6e8, { metalness: 1, roughness: .2 }), teal: plastic(ACC), lime: plastic(LIME), amber: plastic(AMBER), coral: plastic(CORAL) });
 let m;
 export const useMaterials = () => { m ||= M(); return m; };
 

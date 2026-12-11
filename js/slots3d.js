@@ -53,7 +53,7 @@ export async function start(calm) {
     const w = s.el.clientWidth, h = s.el.clientHeight;
     s.w = Math.max(2, Math.min(SHEET, Math.round(w * dpr))); s.hpx = Math.max(2, Math.min(SHEET, Math.round(h * dpr)));
     if (!s.cv) { s.cv = document.createElement('canvas'); s.el.append(s.cv); s.x = s.cv.getContext('2d'); }
-    s.cv.width = s.w; s.cv.height = s.hpx;
+    s.cv.width = s.w; s.cv.height = s.hpx; s.on = false; // resizing wiped it: draw it again even mid-scroll
   };
   const ro = new ResizeObserver((es) => es.forEach((e) => { const s = slots.find((x) => x.el === e.target); if (s.cv) fit(s); if (calm) requestAnimationFrame(draw); }));
   slots.forEach((s) => {
@@ -67,7 +67,7 @@ export async function start(calm) {
   let chain = Promise.resolve(), moved = -1e4, odd = 0;
   function build(kind) {
     const th = make(kind); things.set(kind, th);
-    chain = chain.then(() => gl.compileAsync(th.scene, cam)).catch(() => {}).then(() => { th.ready = true; if (calm && !raf) raf = requestAnimationFrame(draw); });
+    chain = chain.then(() => gl.compileAsync(th.scene, cam)).catch(() => {}).then(() => { gl.setViewport(0, 0, 1, 1); gl.setScissor(0, 0, 1, 1); gl.render(th.scene, cam); th.ready = true; /* upload it now, not on the first draw under a scroll */ if (calm && !raf) raf = requestAnimationFrame(draw); });
   }
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
   const kinds = [...new Set(slots.map((s) => s.kind))];
@@ -105,7 +105,7 @@ export async function start(calm) {
       gl.render(th.scene, cam);
       tiles.push([s, x, y]);
       x += s.w; row = Math.max(row, s.hpx);
-      if (performance.now() - t0 > TURN) { done++; break; }
+      if (performance.now() - t0 > TURN || now - moved < 140) { done++; break; } // mid-scroll: one new graphic a frame at most
     }
     tiles.forEach(([s, tx, ty]) => { s.x.clearRect(0, 0, s.w, s.hpx); s.x.drawImage(gl.domElement, tx, SHEET - ty - s.hpx, s.w, s.hpx, 0, 0, s.w, s.hpx); if (!s.on) { s.on = true; s.el.classList.add('is-on'); } });
     cursor = list.length ? (cursor + done) % list.length : 0;

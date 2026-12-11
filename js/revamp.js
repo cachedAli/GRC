@@ -155,6 +155,9 @@ if (!calm) {
 if (!navigator.connection?.saveData) {
   const off = (e) => console.info('3D off:', e.message);
   const go = () => import('./revamp3d.js').then((m) => m.start(calm)).catch(off).then(() => import('./slots3d.js')).then((m) => m.start(calm)).catch(off);
-  const soon = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 600 }) : go()), 250);
+  // fetch the 3D code while the page loads, so the scenes are ready the moment it has
+  ['vendor/three.min.js', 'objects3d.js', 'revamp3d.js', 'slots3d.js'].forEach((f) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: new URL(f, import.meta.url) })));
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: new URL('../assets/studio-env.webp', import.meta.url) }));
+  const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 300 }) : setTimeout(go, 50));
   if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
 }
