@@ -1,5 +1,7 @@
 /* revamp.js: motion for every page. No dependencies; js/revamp3d.js (three.js) loads only when idle.
    Content is never changed. Reduced motion: nothing moves, everything is visible. */
+import './live.js';
+
 const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -150,8 +152,9 @@ if (!calm) {
 }
 
 /* ---------- 4. 3D: only where there is a stage for it, and only once the page is idle ---------- */
-if ($('main > .hero, main > .page-hero, main > .m-hero, .cta-band, [data-loop]') && !navigator.connection?.saveData) {
-  const go = () => import('./revamp3d.js').then((m) => m.start(calm)).catch((e) => console.info('3D off:', e.message));
+if (!navigator.connection?.saveData) {
+  const off = (e) => console.info('3D off:', e.message);
+  const go = () => import('./revamp3d.js').then((m) => m.start(calm)).catch(off).then(() => import('./slots3d.js')).then((m) => m.start(calm)).catch(off);
   const soon = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 600 }) : go()), 250);
   if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
 }
