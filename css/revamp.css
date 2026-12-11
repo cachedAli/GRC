@@ -674,3 +674,37 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
   .svc-grid > li, .feat > *, .sv-scope > li { flex: 0 0 82%; scroll-snap-align: start; min-width: 0; }
   .svc-grid > li { display: grid; }
 }
+
+/* ---------- 23. the film (home) ---------- */
+.fm { position: relative; overflow: clip; background: var(--night); color: #C9CFD0; padding: clamp(20px, 4vw, 56px) 0 clamp(64px, 8vw, 112px); }
+/* the film's own grid floor, carried on past the frame */
+.fm::before { content: ""; position: absolute; inset: auto -40% 0; height: 55%; background: linear-gradient(rgb(var(--a) / .22) 1px, transparent 1px) 0 0 / 100% 56px, linear-gradient(90deg, rgb(var(--a) / .22) 1px, transparent 1px) 50% 0 / 72px 100%; transform: perspective(520px) rotateX(58deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(transparent, #000 40%, transparent); mask-image: linear-gradient(transparent, #000 40%, transparent); pointer-events: none; }
+.fm-frame { position: relative; margin: 0 auto; max-width: min(68rem, calc((100vh - var(--nav-h) - 90px) * 16 / 9)); border-radius: 22px; overflow: hidden; background: rgb(var(--n2)); box-shadow: 0 0 0 1px rgb(var(--mist) / .18), 0 40px 120px -40px rgb(var(--a) / .6), 0 30px 80px -30px rgb(0 0 0 / .8); }
+.fm-chrome { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 16px; border-bottom: 1px solid rgb(var(--mist) / .12); font: 560 13px/1 var(--font-sans); }
+.fm-dots { display: inline-flex; gap: 6px; }
+.fm-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--mist) / .24); }
+.fm-title { margin-right: auto; color: #F6F8F8; }
+.fm-time { font-variant-numeric: tabular-nums; }
+.fm-screen { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.fm-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fm button[hidden] { display: none; }
+.fm-play { position: absolute; inset: 0; margin: auto; width: clamp(76px, 10vw, 120px); height: clamp(76px, 10vw, 120px); border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; cursor: pointer; color: #fff; background: radial-gradient(circle, color-mix(in srgb, var(--ai) 80%, transparent), color-mix(in srgb, var(--night) 72%, transparent) 70%); box-shadow: 0 0 0 1px rgb(255 255 255 / .25), 0 0 60px rgb(var(--a) / .5); transition: transform .22s var(--spring), box-shadow .22s, opacity .3s; }
+.fm-play:hover { transform: scale(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / .4), 0 0 90px rgb(var(--a) / .75); }
+.fm-play:active { transform: scale(.97); }
+.fm-icon { width: 38%; height: 38%; fill: currentColor; margin-left: 6%; }
+.fm-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: rgb(255 255 255 / .18); stroke-width: 3; }
+.fm-ring-fill { stroke: rgb(var(--a)); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+[data-state="muted"] .fm-play { opacity: .55; transform: scale(.82); } /* the preview is playing: step back so the film is seen */
+[data-state="muted"] .fm-play:is(:hover, :focus-visible) { opacity: 1; transform: scale(.9); }
+.fm-sound { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgb(var(--mist) / .3); border-radius: 50%; padding: 0; cursor: pointer; color: #fff; background: color-mix(in srgb, var(--night) 78%, transparent); }
+.fm-sound:hover { border-color: rgb(var(--a)); }
+.fm-sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fm-sound path:first-child { fill: currentColor; stroke: none; }
+.fm :is(button, video):focus-visible { outline: 3px solid rgb(var(--a)); outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) { .fm-wave { animation: fm-wave 1.6s ease-in-out infinite; } @keyframes fm-wave { 50% { opacity: .35; } } }
+/* on a phone the pill would cover the film's own captions; the centre button does the same job */
+@media (max-width: 640px) { .fm-frame { border-radius: 14px; } .fm-sound { display: none; } }
+/* a light travels round the frame */
+@property --fm-a { syntax: "<angle>"; inherits: false; initial-value: 210deg; }
+.fm-frame::after { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--fm-a), transparent 0 52%, rgb(var(--a)) 68%, #fff 75%, rgb(var(--a)) 82%, transparent 96%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (prefers-reduced-motion: no-preference) { .fm-frame::after { animation: fm-orbit 7s linear infinite; } @keyframes fm-orbit { to { --fm-a: 570deg; } } }
