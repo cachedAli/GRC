@@ -19,7 +19,7 @@ function whenQuiet(el, go) {
 }
 
 /* =============== a stage: renderer, lights, sizing, pausing =============== */
-function stage(host, { fov = 30, z = 9, build, pin, eco, cap = 1.5, shadow = !eco }) {
+function stage(host, { fov = 30, z = 9, build, pin, eco, cap = 1.3, shadow = !eco, spin = false }) {
   const canvas = document.createElement('canvas'), phone = innerWidth < 760;
   let r;
   try { r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return; }
@@ -36,7 +36,7 @@ function stage(host, { fov = 30, z = 9, build, pin, eco, cap = 1.5, shadow = !ec
   const key = new T.DirectionalLight(0xffffff, env ? 1.3 : 2.1); key.position.set(2.6, 6, 5); key.castShadow = true; key.shadow.mapSize.setScalar(phone ? 512 : 1024); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 7; Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 18 }); scene.add(key);
   if (!LIGHT) { const rim = new T.DirectionalLight(TEAL, 1.6); rim.position.set(-5, 3, -5); scene.add(rim); }
   const m = useMaterials();
-  const ctx = { scene, cam, host, w: 1, h: 1, mx: 0, my: 0, phone };
+  const ctx = { scene, cam, host, w: 1, h: 1, mx: 0, my: 0, phone, spin: 0, tip: 0 };
   const frame = build(ctx);
   scene.traverse((o) => { if (o.isMesh && !o.material.transparent && !o.userData.flat) { o.castShadow = true; o.receiveShadow = true; } });
   let ready = false, visible = true, raf = 0, t = 0, last = 0, slow = 0, tx = 0, ty = 0, frames = 0;
@@ -45,6 +45,7 @@ function stage(host, { fov = 30, z = 9, build, pin, eco, cap = 1.5, shadow = !ec
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000 || 0)); last = now; t += dt;
+    if (!ctx.held) { ctx.vx = (ctx.vx || 0) * .95; ctx.spin += ctx.vx; ctx.spin *= .985; ctx.tip *= .95; }
     ctx.mx += (tx - ctx.mx) * .05; ctx.my += (ty - ctx.my) * .05;
     paint();
     // too slow here? render fewer pixels
@@ -57,6 +58,14 @@ function stage(host, { fov = 30, z = 9, build, pin, eco, cap = 1.5, shadow = !ec
   if (pin?.matches('.page-hero,.m-hero')) addEventListener('scroll', () => { const v = scrollY < pin.offsetHeight; if (v !== visible) { visible = v; run(); } }, { passive: true });
   document.addEventListener('visibilitychange', run);
   addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+  if (spin && matchMedia('(pointer: fine)').matches) {
+    let px = 0, py = 0;
+    const free = (e) => { const b = canvas.getBoundingClientRect(); return e.button === 0 && e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom && !e.target.closest('a, button, input, select, textarea, p, h1, h2, h3, dl, li, nav, label'); };
+    pin.addEventListener('pointermove', (e) => { const on = ctx.held || free({ ...{ button: 0 }, clientX: e.clientX, clientY: e.clientY, target: e.target }); pin.style.cursor = ctx.held ? 'grabbing' : on ? 'grab' : ''; });
+    pin.addEventListener('pointerdown', (e) => { if (!free(e)) return; ctx.held = true; px = e.clientX; py = e.clientY; pin.setPointerCapture(e.pointerId); e.preventDefault(); if (CALM) return; });
+    pin.addEventListener('pointermove', (e) => { if (!ctx.held) return; ctx.vx = (e.clientX - px) * .009; ctx.spin += ctx.vx; ctx.tip = clamp(ctx.tip + (e.clientY - py) * .006, -.7, .7); px = e.clientX; py = e.clientY; if (CALM) paint(); });
+    ['pointerup', 'pointercancel'].forEach((n) => pin.addEventListener(n, () => { ctx.held = false; pin.style.cursor = ''; }));
+  }
   if (CALM) t = 4;
   // compile the shaders off the main path, so nothing hitches under the visitor's scroll
   r.compileAsync(scene, cam).catch(() => {}).then(() => { ready = true; size(); run(); requestAnimationFrame(() => host.classList.add('is-ready')); });
@@ -142,13 +151,14 @@ function homeHero(el) {
         const raw = clamp(scrollY / Math.max(1, elH - innerHeight * 1.05)); sp += (raw - sp) * (CALM ? 1 : .09);
         const s = smooth(sp), intro = CALM ? 1 : 1 - Math.pow(1 - clamp(t / 1.8), 4);
         const halfW = Math.tan((32 * Math.PI) / 360) * 10.5 * cam.aspect, wide = cam.aspect > 1.15;
-        if (wide) { world.position.set(lerp(Math.max(halfW * .3, clear * halfW + 1), -halfW * .6, s), lerp(.25, 0, s), 0); world.rotation.y = lerp(-.3, .16, s) + c.mx * .22; world.scale.setScalar(lerp(.6, 1, intro) * lerp(.78, .87, s)); } else { const k = smooth(clamp((sp - .1) * 6)); world.position.set(lerp(-.3, -.75, s), lerp(-1.2, .2, k), -1); world.rotation.y = lerp(-.3, .1, s) + c.mx * .2; world.scale.setScalar(Math.max(.001, k * clamp(cam.aspect * 1.05, .42, .9))); }
-        world.rotation.x = .06 + c.my * .12; world.rotation.y -= (1 - intro) * .5;
+        if (wide) { world.position.set(lerp(Math.max(halfW * .3, clear * halfW + 1), -halfW * .6, s), lerp(.25, 0, s), 0); world.rotation.y = lerp(-.3, .16, s) + c.mx * .22; world.scale.setScalar(lerp(.35, 1, intro) * lerp(.78, .87, s)); } else { const k = smooth(clamp((sp - .1) * 6)); world.position.set(lerp(-.3, -.75, s), lerp(-1.2, .2, k), -1); world.rotation.y = lerp(-.3, .1, s) + c.mx * .2; world.scale.setScalar(Math.max(.001, k * clamp(cam.aspect * 1.05, .42, .9))); }
+        world.rotation.x = .06 + c.my * .12; world.rotation.y -= (1 - intro) * 1.5;
         d.userData.update(t); d.position.y = Math.sin(t * .8) * .06;
         fly(t, s);
         rows.forEach((row, i) => { const on = row.btn.getAttribute('aria-pressed') === 'true'; row.k += ((on ? 1 : 0) - row.k) * .12; row.u.t.value = t; row.u.on.value = row.k; const mp = row.k > .5 ? row.t1 : row.t0; if (row.card.material.map !== mp) { row.card.material.map = mp; } row.card.position.y = row.y + Math.sin(t * .9 + i * 1.7) * .05; row.card.scale.setScalar(1 + Math.sin(clamp(row.k) * Math.PI) * .12); row.h.material.opacity = row.k * .4; });
         links.visible = true;
-        place.position.set(wide ? lerp(2.3, -.6, s) : .4, 0, lerp(0, 10, s)); place.rotation.y = -c.mx * .05; place.scale.x = wide ? 1 : .46;
+        const dolly = CALM ? 0 : Math.pow(1 - clamp(t / 3.2), 3);
+        place.position.set(wide ? lerp(2.3, -.6, s) : .4, 0, lerp(0, 10, s) - dolly * 13); place.rotation.y = -c.mx * .05; place.scale.x = wide ? 1 : .46;
         const sc = (wide ? 1 - s : 1 - clamp(sp * 5) * .85).toFixed(2); if (sc !== scrim) host.style.setProperty('--scrim', scrim = sc); lamp.position.set(Math.sin(t * .5) * 2, .6, 2 - ((t * 2.2) % 26));
         lit.forEach(([name, p]) => { const row = rows3(name); p.material.color.lerp(row ? litC : dimC, .08); });
       };
@@ -271,7 +281,7 @@ function pageHero(el) {
     set(); document.fonts.ready.then(set); addEventListener('resize', set);
   }
   stage(host, {
-    fov: 28, z: floaty ? 7.4 : 8.6, pin: el,
+    fov: 28, z: floaty ? 7.4 : 8.6, pin: el, spin: true,
     build({ scene, cam }) {
       const D = floaty ? 7.4 : 8.6; cam.position.set(0, high ? D * .42 : D * .13, D * (high ? .92 : 1)); cam.lookAt(0, high ? 0 : -.1, 0);
       const set = new T.Group(), rig = new T.Group(), o = make(); rig.add(o); set.add(rig); scene.add(set); const fl = el.matches('.fl-hero'); set.position.set(!side || floaty || fl ? 0 : hv === 'left' ? -.3 : .38, strip ? (high ? .75 : .5) : 0, 0);
@@ -279,7 +289,7 @@ function pageHero(el) {
       const ground = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: LIGHT ? .2 : .5 })); ground.rotation.x = -Math.PI / 2; ground.position.y = high ? -1.3 : -1.75; ground.receiveShadow = true; set.add(ground);
       return (t, c) => {
         const intro = CALM ? 1 : 1 - Math.pow(1 - clamp(t / 1.5), 4), s = clamp(scrollY / innerHeight), fit = clamp(cam.aspect / 1.05, .62, 1);
-        rig.scale.setScalar(fit * (!wide ? 1 : fl ? (hv === 'duo' ? .86 : .92) : hv === 'center' || hv === 'pano' ? 1.12 : hv === 'window' || hv === 'duo' ? .98 : strip ? .76 : floaty ? .88 : .84) * lerp(.7, 1, intro)); rig.rotation.y = -.42 + Math.sin(t * .4) * .2 + c.mx * .7 + s * .9 - (1 - intro) * .7; rig.rotation.x = c.my * .28; rig.position.y = Math.sin(t * .9) * .04 + s * .5;
+        rig.scale.setScalar(fit * (!wide ? 1 : fl ? (hv === 'duo' ? .86 : .92) : hv === 'center' || hv === 'pano' ? 1.12 : hv === 'window' || hv === 'duo' ? .98 : strip ? .76 : floaty ? .88 : .84) * lerp(.7, 1, intro)); rig.rotation.y = -.42 + Math.sin(t * .4) * .2 + c.mx * .7 + s * .9 - (1 - intro) * 2.6 + c.spin; rig.rotation.x = c.my * .28 + c.tip; rig.position.y = Math.sin(t * .9) * .04 + s * .5;
         o.userData.update?.(t);
       };
     },

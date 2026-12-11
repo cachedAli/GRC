@@ -647,3 +647,30 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
   html:is([data-lay="2"], [data-lay="3"]) :is(.feat-card, .sv-scope > li) > :nth-child(2) { padding-bottom: 4px; }
   html:is([data-lay="1"], [data-lay="4"]) .m-related-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
+
+/* =========================================================
+   22. THE SIDEWAYS GALLERY (home services)
+   Pure CSS scroll-driven animation, so it never waits for scripts; other browsers keep the grid.
+   ========================================================= */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1041px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+    main > .rv-side { view-timeline: --side block; height: 340vh; padding-block: 0; overflow: clip; }
+    .rv-side > .wrap { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.2vh, 26px); padding-top: 84px; padding-bottom: 14px; }
+    .rv-side .sec-head { margin: 0; min-height: 0 !important; }
+    .rv-side .rv-slot--head { top: -30px !important; height: 210px; } .rv-side .statement { font-size: clamp(30px, 4.4vh, 56px); } .rv-side .statement .muted { font-size: 17px; }
+    .rv-side .svc-grid { display: flex; gap: 22px; width: max-content; animation: rv-aside linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
+    .rv-side .svc-grid > li { width: min(430px, 31vw); }
+    .rv-side .svc .rv-slot--top { height: clamp(120px, 21vh, 250px); }
+    .rv-side > .wrap::after { content: ""; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgb(var(--a)), #8CE05A); transform-origin: 0 50%; animation: rv-fill linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
+    @keyframes rv-aside { to { transform: translateX(calc(-100% + min(100vw - 112px, 1328px))); } }
+  }
+}
+.cap.has-mini > .rv-slot--mini { width: 100%; height: 128px; margin-bottom: 4px; }
+
+/* phones: rows of cards become a swipe, with the next card showing */
+@media (max-width: 720px) {
+  .svc-grid, .feat, .sv-scope { display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 16px); overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--gutter, 16px)); padding: 6px var(--gutter, 16px) 18px; scrollbar-width: none; }
+  .svc-grid::-webkit-scrollbar, .feat::-webkit-scrollbar, .sv-scope::-webkit-scrollbar { display: none; }
+  .svc-grid > li, .feat > *, .sv-scope > li { flex: 0 0 82%; scroll-snap-align: start; min-width: 0; }
+  .svc-grid > li { display: grid; }
+}

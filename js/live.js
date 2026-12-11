@@ -39,10 +39,14 @@ const RULES = [
   [/assess|checklist|statement|test|attest|readiness|question|compliance|survey|rcsa/, 'checklist'],
   [/polic|document|draft|template|studio|write|edit|procedure/, 'pen'],
   [/\bai\b|intelligence|layer|model|module|platform/, 'layers'],
-  [/sign|permission|credential|secret/, 'key'],
+  [/sign|permission|credential|secret|authori/, 'key'],
+  // the plain verbs of a programme, when nothing more specific was said
+  [/scope|inventory|universe|categor|migrat/, 'folder'], [/discover|check|verify|revalidat|diligence|surveillance/, 'audit'], [/design|create|build/, 'pen'],
+  [/strategy|plan|deploy|deliver/, 'calendar'], [/measure|target|impact|scale/, 'gauge'], [/implement|apply|configure|remediat|safeguard|trust/, 'shield'],
+  [/improve|maintain|sustain|operate/, 'clock'], [/govern|advise|hand over|who it|bank/, 'table'], [/right|notice/, 'gate'], [/context|pick/, 'binder'], [/practi|exercise|action|measure/, 'checklist'], [/treat/, 'heatmap'],
 ];
 const used = new Map();
-const WORDS = RULES.map(([re, k]) => [new RegExp('(?<![a-z0-9])(?:' + re.source + ')'), k]); // whole words: "assign" is not "sign"
+const WORDS = RULES.map(([re, k]) => [new RegExp('(?<![a-z])(?:' + re.source + ')'), k]); // whole words: "assign" is not "sign"
 const find = (s) => WORDS.filter(([re]) => re.test(s.toLowerCase())).map(([, k]) => k);
 function kindFor(title, rest = '') {
   // what the title says wins, then what the text under it says; a repeat is better than a picture that means nothing
@@ -71,8 +75,8 @@ $$('main .card, main .feat-card, main .rel-card, main .host-card, main .sv-scope
   c.classList.add('has-slot');
 });
 // compact graphics beside short items
-$$('main .sv-deliv > li, main .fl-feats > *, main .m-guard > li, main .fl-journey > li, main .sv-phase .sv-ph-name, main .stage-id, main .fl-why > div').forEach((c) => {
-  const title = text(c, 'h3, b, .sv-dv-t, .fl-j-t, .stage-title');
+$$('main .sv-deliv > li, main .fl-feats > *, main .m-guard > li, main .fl-journey > li, main .sv-phase .sv-ph-name, main .stage-id, main .fl-why > div, main .cap').forEach((c) => {
+  const title = text(c, 'h3, b, .sv-dv-t, .fl-j-t, .stage-title, .cap-t, .cap-name');
   c.prepend(slot(kindFor(title, c.textContent), 'rv-slot--mini'));
   c.classList.add('has-mini');
 });
@@ -158,7 +162,7 @@ if (!calm) {
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let cur = null;
     addEventListener('pointermove', (e) => {
-      const c = e.target.closest?.('.card, .feat-card, .host-card, .ctl, .ext, .sv-card, .so-stage');
+      const c = e.target.closest?.('.card, .feat-card, .host-card, .ctl, .ext, .sv-card, .so-stage, .ig-card, .cap');
       if (cur && cur !== c) { cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); cur.classList.remove('rv-lean'); }
       cur = c;
       const b = e.target.closest?.('.btn');
@@ -169,4 +173,18 @@ if (!calm) {
       c.classList.add('rv-lean');
     }, { passive: true });
   }
+}
+
+/* ---------- 5. services, as a gallery that slides sideways while the page scrolls down ---------- */
+const svc = $('.page-home .services, main > #services.services');
+if (svc) {
+  svc.classList.add('rv-side');
+  // a card reached with the Tab key is brought into view by scrolling to its place in the gallery
+  const cards = $$('.svc-grid > li', svc);
+  svc.addEventListener('focusin', (e) => {
+    const i = cards.findIndex((c) => c.contains(e.target));
+    if (i < 0 || getComputedStyle($('.wrap', svc)).position !== 'sticky' || !e.target.matches(':focus-visible')) return;
+    const top = svc.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + (svc.offsetHeight - innerHeight) * Math.min(1, i / (cards.length - 1)), behavior: 'instant' });
+  });
 }
