@@ -657,7 +657,7 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
     main > .rv-side { view-timeline: --side block; height: 340vh; padding-block: 0; overflow: clip; }
     .rv-side > .wrap { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.2vh, 26px); padding-top: 84px; padding-bottom: 14px; }
     .rv-side .sec-head { margin: 0; min-height: 0 !important; }
-    .rv-side .rv-slot--head { top: -30px !important; height: 210px; } .rv-side .statement { font-size: clamp(30px, 4.4vh, 56px); } .rv-side .statement .muted { font-size: 17px; }
+    .rv-side .rv-slot--head { top: -5vh !important; height: clamp(250px, 36vh, 340px); } .rv-side .statement { font-size: clamp(30px, 4.4vh, 56px); } .rv-side .statement .muted { font-size: 17px; }
     .rv-side .svc-grid { display: flex; gap: 22px; width: max-content; animation: rv-aside linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
     .rv-side .svc-grid > li { width: min(430px, 31vw); }
     .rv-side .svc .rv-slot--top { height: clamp(120px, 21vh, 250px); }
