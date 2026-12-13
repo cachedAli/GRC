@@ -47,7 +47,7 @@ export async function start(calm) {
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => { const s = slots.find((x) => x.el === e.target); if (e.isIntersecting) near.add(s); else near.delete(s); });
     if (near.size && !raf && !document.hidden) raf = requestAnimationFrame(draw);
-  }, { rootMargin: '60px' });
+  }, { rootMargin: '420px 0px' });
 
   const fit = (s) => {
     const w = s.el.clientWidth, h = s.el.clientHeight;

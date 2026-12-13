@@ -290,7 +290,9 @@ function pageHero(el) {
       const D = floaty ? 7.4 : 8.6; cam.position.set(0, high ? D * .42 : D * .13, D * (high ? .92 : 1)); cam.lookAt(0, high ? 0 : -.1, 0);
       const set = new T.Group(), rig = new T.Group(), o = make(); rig.add(o); set.add(rig); scene.add(set); const fl = el.matches('.fl-hero'); set.position.set(!side || floaty || fl ? 0 : hv === 'left' ? -.3 : .38, strip ? (high ? .75 : .5) : 0, 0);
       scene.add(at(halo(TEAL, 7.5, .26), 0, 0, -2.4));
-      const ground = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: LIGHT ? .2 : .5 })); ground.rotation.x = -Math.PI / 2; ground.position.y = high ? -1.3 : -1.75; ground.receiveShadow = true; set.add(ground);
+      // a soft contact shadow right under the object, not a hard cast one
+      const sc = document.createElement('canvas'); sc.width = sc.height = 128; const g2 = sc.getContext('2d'), rg = g2.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, `rgba(6,40,34,${LIGHT ? .34 : .7})`); rg.addColorStop(.45, `rgba(6,40,34,${LIGHT ? .14 : .3})`); rg.addColorStop(1, 'rgba(6,40,34,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 128, 128);
+      const ground = new T.Mesh(new T.PlaneGeometry(3.6, 3.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false })); ground.rotation.x = -Math.PI / 2; ground.position.y = high ? -1.15 : -1.45; ground.scale.set(1.2, 1, .8); rig.add(ground);
       return (t, c) => {
         const intro = CALM ? 1 : 1 - Math.pow(1 - clamp(t / 1.5), 4), s = clamp(scrollY / innerHeight), fit = clamp(cam.aspect / 1.05, .62, 1);
         rig.scale.setScalar(fit * (!wide ? 1 : fl ? (hv === 'duo' ? .86 : .92) : hv === 'center' || hv === 'pano' ? 1.12 : hv === 'window' || hv === 'duo' ? .98 : strip ? .76 : floaty ? .88 : .84) * lerp(.7, 1, intro)); rig.rotation.y = -.42 + Math.sin(t * .4) * .2 + c.mx * .7 + s * .9 - (1 - intro) * .8 + c.spin; rig.rotation.x = c.my * .28 + c.tip; rig.position.y = Math.sin(t * .9) * .04 + s * .5;

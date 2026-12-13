@@ -262,7 +262,7 @@ function servers(o = {}) {
     for (let j = 0; j < 5; j++) g.add(at(box(.09, .16, .02, m.deep), .2 + j * .14, 1.08 - i * .43, .64));
   }
   const sc = face(2.7, 1.9, tex(64, 64, (x) => { const k = x.createLinearGradient(0, 0, 0, 64); k.addColorStop(0, 'rgba(30,212,176,0)'); k.addColorStop(.5, 'rgba(120,255,226,.5)'); k.addColorStop(1, 'rgba(30,212,176,0)'); x.fillStyle = k; x.fillRect(0, 0, 64, 64); }), { side: T.DoubleSide, blending: T.AdditiveBlending });
-  sc.rotation.x = -Math.PI / 2; g.add(sc);
+  sc.rotation.x = -Math.PI / 2; g.add(sc); sc.visible = !o.clean; // a scan beam only where something is being scanned
   if (o.target) { const q = group(new T.Mesh(new T.TorusGeometry(.46, .03, 10, 48), m.coral), new T.Mesh(new T.TorusGeometry(.2, .025, 10, 40), m.coral)); for (let i = 0; i < 4; i++) { const b = box(.3, .03, .03, m.coral); b.position.set(Math.cos(i * Math.PI / 2) * .5, Math.sin(i * Math.PI / 2) * .5, 0); b.rotation.z = i * Math.PI / 2; q.add(b); } g.add(q); g.userData.q = q; }
   g.userData.update = (t) => { sc.position.y = Math.sin(t * .9) * 1.3; sc.material.opacity = .65; leds.forEach((l, i) => { l.visible = Math.sin(t * 4 + i * 1.9) > -.75; }); const q = g.userData.q; if (q) { const s = smooth(clamp(Math.sin(t * .5) * 1.4)); q.position.set(lerp(1, -.66, s), lerp(.9, -.21, s), .95); q.scale.setScalar(lerp(1.4, .8, s)); } };
   return g;

@@ -18,7 +18,7 @@
    mint              the module pages (light)
    stone             services, resources, company pages (light) */
 :root { --a: 30 212 176; --ai: #0A7565; --night: #05130F; --n2: 10 38 32; --mist: 190 240 226; --day: #EFF6F3; --hero: #DCEEE8; --obj: #0E6657; }
-[data-tone="ai"], [data-tone="cyber"], .page-home .layer { --night: #06121A; --n2: 12 36 48; --mist: 190 230 240; --day: #EEF5F6; --hero: #DCEBEE; --obj: #125E6B; }
+[data-tone="ai"], [data-tone="cyber"] { --night: #06121A; --n2: 12 36 48; --mist: 190 230 240; --day: #EEF5F6; --hero: #DCEBEE; --obj: #125E6B; }
 [data-tone="people"], [data-tone="paper"], [data-tone="steel"], .page-home .services, .page-home .library, .page-home .hosting { --night: #0E1512; --n2: 30 41 36; --day: #F5F4EF; --hero: #ECEAE2; }
 
 /* ---------- 2. tokens derived from the tone ---------- */
@@ -745,4 +745,99 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
   .svc-meter-bar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--a)), #8CE05A); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
   .svc-meter-bar button:hover i { background: rgb(var(--a) / .3); }
   .svc-meter-bar button:focus-visible { outline: 2px solid rgb(var(--a)); outline-offset: 2px; border-radius: 4px; }
+}
+
+/* =========================================================
+   25. POLISH PASS: one rhythm, nothing half-shown, no orphans
+   ========================================================= */
+/* the nav: frosted, so text never shows through it */
+.site-nav::before { background: color-mix(in srgb, var(--night) 86%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+/* one look for the nav button on every page */
+.site-nav.cta-free .nav-cta, .site-nav.cta-free .nav-cta:hover { background: rgb(var(--mist) / .1); color: var(--text); box-shadow: inset 0 0 0 1px rgb(var(--mist) / .28); }
+/* underlined links keep their line on every wrapped line */
+.link-u, .link-arrow { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (max-width: 720px) { .link-u, .link-arrow { display: inline; } }
+
+/* grids that end on a lone card fill the row instead */
+.sv-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.sv-card .card-t { min-height: 2lh; align-self: start; } .sv-card > p { align-self: start; }
+.mod-cards > li:nth-child(13):last-child { grid-column: 1 / -1; }
+@media (min-width: 900px) {
+  .mod-cards > li:nth-child(13):last-child .mod-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr auto; column-gap: 32px; }
+  .mod-cards > li:nth-child(13):last-child .mod-card > .rv-slot { grid-column: 1; grid-row: 1 / -1; height: 100%; min-height: 200px; margin: 0; }
+  .mod-cards > li:nth-child(13):last-child .mod-card > :not(.rv-slot, .card-go) { grid-column: 2; }
+}
+.lib-refs { align-items: stretch; }
+.gw { align-items: start; }
+@media (min-width: 1041px) { .seq:has(> li:nth-child(7):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .seq { grid-template-columns: minmax(0, 1fr); } }
+
+/* the small-stage title is set like the others */
+.stage-row--s .stage-title, .stage-row--m .stage-title, .stage-row--l .stage-title { font-stretch: 100%; }
+/* chips that light up keep readable text the whole way */
+.tags li.is-live, .fw-chips li.is-live, .inherit-list li.is-live { transition: background-color .35s, border-color .35s; }
+/* "platform + our team": one even fill */
+.dv--both { background: linear-gradient(90deg, var(--storm-3), var(--storm-2)); }
+
+/* framework pages: why/who stay a clean pair, the journey stays on one line */
+@media (min-width: 1041px) {
+  html:is([data-lay="1"], [data-lay="3"]) .fl-why { grid-template-columns: repeat(2, minmax(0, 1fr)); } html:is([data-lay="1"], [data-lay="3"]) .fl-why > div { max-width: none; } html:is([data-lay="1"], [data-lay="3"]) .fl-why > div:last-child { margin-left: 0; }
+  html[data-lay="3"] .fl-journey, html[data-lay="3"] .fl-journey li, html[data-lay="3"] .fl-journey li:nth-child(even) { translate: none; min-height: 0; padding: 0; align-content: start; }
+  html[data-lay="3"] .fl-journey { min-height: 0; padding-block: 0; align-items: start; } html[data-lay="3"] .fl-journey::before { display: none; }
+}
+.fl-region-h { display: block; } .fl-region-n { display: inline-block; margin-left: 10px; vertical-align: .35em; }
+
+/* hosting: two equal choices */
+.hs-opt + .hs-opt { border-color: var(--edge); }
+.hs-opt { grid-template-rows: auto auto auto 1fr; }
+
+/* demo form: one input style, a real primary button, a soft focus ring */
+.dm-submit .btn { background: rgb(var(--a)); color: var(--night); }
+.dm-page :is(.input, .select, .textarea, .dm-fw-toggle):focus-visible { outline: none; box-shadow: 0 0 0 4px rgb(var(--a) / .18); border-color: rgb(var(--a)); }
+.dm-page select.select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 15px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+
+/* the film poster keeps its title clear: play sits low and to the left */
+.fm-play { inset: auto auto clamp(18px, 5%, 44px) clamp(18px, 4%, 44px); margin: 0; width: clamp(64px, 7vw, 92px); height: clamp(64px, 7vw, 92px); }
+
+/* home services: the card in focus glows instead of jumping, and the counter has room */
+.rv-side.is-js .svc-grid > li.is-on .card { transform: none; }
+.rv-side.is-js .svc-meter { margin-bottom: clamp(10px, 3vh, 40px); }
+
+/* phone: breadcrumbs never wrap into an orphan slash */
+@media (max-width: 720px) { .crumbs ol, nav[aria-label="Breadcrumb"] ol { flex-wrap: nowrap; overflow: hidden; } nav[aria-label="Breadcrumb"] li:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.dm-page .dm-fw-toggle { background: #fff; }
+.rv-slot--pitch { width: 100%; max-width: 440px; height: clamp(200px, 26vh, 280px); margin-top: 26px; }
+@media (max-width: 960px) { .rv-slot--pitch { display: none; } }
+.footer-tg { all: unset; display: inline-flex; align-items: center; gap: inherit; cursor: default; }
+@media (max-width: 640px) {
+  .footer-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .footer-cols > div { border-bottom: 1px solid rgb(var(--mist) / .12); }
+  .footer-cols .footer-h { margin: 0; }
+  .footer-tg { display: flex; width: 100%; min-height: 52px; gap: 10px; cursor: pointer; }
+  .footer-tg::after { content: ""; margin-left: auto; width: 8px; height: 8px; margin-right: 4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform .3s var(--spring); }
+  .footer-tg[aria-expanded="true"]::after { transform: rotate(-135deg); }
+  .footer-tg:focus-visible { outline: 2px solid rgb(var(--a)); outline-offset: 2px; border-radius: 6px; }
+  .footer-cols > div:not(.is-open) ul { display: none; }
+  .footer-cols > div.is-open ul { padding-bottom: 14px; }
+}
+/* until a card's 3D is drawn, a soft light breathes where it will appear: never an empty grey box */
+.rv-slot:not(.rv-slot--head, .is-on) { position: relative; }
+.rv-slot:not(.is-on)::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(34% 30% at 50% 52%, rgb(var(--a) / .2), transparent 72%); }
+@media (prefers-reduced-motion: no-preference) { .rv-slot:not(.is-on)::before { animation: rv-breathe 1.4s ease-in-out infinite alternate; } @keyframes rv-breathe { from { opacity: .35; transform: scale(.92); } to { opacity: 1; transform: scale(1.04); } } }
+/* framework pages, "related": chips on the left, services as a grid of small cards on the right */
+@media (min-width: 901px) {
+  .fl-related { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .fl-related > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+  .fl-rel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+.fl-rel-list .link-arrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 14px; background: var(--storm-1); background-image: none; transition: border-color .25s, transform .35s var(--spring), box-shadow .35s; }
+.fl-rel-list .link-arrow:hover { border-color: rgb(var(--a) / .6); transform: translateY(-2px); box-shadow: 0 18px 36px -24px rgb(8 60 50 / .35); background-image: none; }
+/* glossary filter: lifts off the page when it sticks */
+.gl-bar { border-bottom: 0; box-shadow: 0 14px 28px -24px rgb(0 0 0 / .35); }
+/* a light passes across the primary button on hover, and cards catch a soft glow where the pointer is */
+.btn--primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn--primary::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .btn--primary:hover::after { transform: translateX(120%); transition: transform .75s cubic-bezier(.2, .7, .2, 1); } }
+@media (hover: hover) {
+  .card.rv-lean::after, .feat-card.rv-lean::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgb(var(--a) / .12), transparent 60%); }
 }

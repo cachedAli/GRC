@@ -74,6 +74,15 @@ $$('main .card, main .feat-card, main .rel-card, main .host-card, main .sv-scope
   c.prepend(slot(k || (c.matches('.host-card') ? (/cloud/i.test(title) ? 'cloud' : 'servers') : kindFor(title, c.textContent)), c.matches('.rel-card') ? 'rv-slot--side' : 'rv-slot--top'));
   c.classList.add('has-slot');
 });
+// phone footer: each column folds to its heading, so the footer is one screen, not three
+$$('.footer-cols > div').forEach((col) => {
+  const h = $('.footer-h', col), ul = $('ul', col); if (!h || !ul) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'footer-tg'; b.setAttribute('aria-expanded', 'false');
+  b.append(...h.childNodes); h.append(b);
+  b.addEventListener('click', () => { const open = col.classList.toggle('is-open'); b.setAttribute('aria-expanded', open); });
+});
+// the demo page's pitch gets a checklist, so its column is not empty beside the tall form
+$$('.dm-pitch').forEach((p) => p.append(slot('checklist', 'rv-slot--pitch')));
 // compact graphics beside short items
 $$('main .sv-deliv > li, main .fl-feats > *, main .m-guard > li, main .fl-journey > li, main .sv-phase .sv-ph-name, main .stage-id, main .fl-why > div, main .cap').forEach((c) => {
   const title = text(c, 'h3, b, .sv-dv-t, .fl-j-t, .stage-title, .cap-t, .cap-name');
@@ -122,7 +131,7 @@ if (!calm) {
   $$('.diff').forEach((d) => {
     const rows = $$('.diff-del, .diff-add', d);
     rows.forEach((r) => r.classList.add('rv-wait'));
-    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); rows.forEach((r, i) => setTimeout(() => r.classList.add('rv-go'), 250 + i * 420)); }, { threshold: .25 }).observe(d);
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); rows.forEach((r, i) => setTimeout(() => r.classList.add('rv-go'), 120 + i * 90)); }, { threshold: .25 }).observe(d);
   });
 
   /* bars are tied to the scroll: they fill left to right on the way down, empty on the way up, and their number counts along */

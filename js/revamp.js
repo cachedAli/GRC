@@ -60,7 +60,7 @@ function onFrame() {
   const vh = innerHeight, near = (o) => o.top < y + vh * 1.2 && o.top + o.h > y - 200;
   swings.forEach((o) => { if (!near(o)) return; const k = +Math.pow(1 - clamp((y + vh - o.top) / (vh * .62)), 1.5).toFixed(3); if (k === o.k) return; o.k = k; o.el.style.willChange = k ? 'transform' : ''; o.el.style.transform = k ? `perspective(1800px) rotateX(${(k * 22).toFixed(2)}deg) translateY(${(k * 46).toFixed(1)}px) scale(${(1 - k * .07).toFixed(4)})` : ''; });
   flows.forEach((f) => { if (!near(f)) return; const d = y + vh * .62 - f.top; f.bar.style.transform = `scaleY(${clamp(d / f.h).toFixed(4)})`; f.steps.forEach((e, i) => e.classList.toggle('is-lit', d > f.ys[i] + 10)); });
-  reads.forEach((o) => { if (!near(o) || !o.ws) return; const p = clamp((y + vh * .9 - o.top) / (vh * .34)) * (o.ws.length + 6); if (p === o.p) return; o.p = p; o.ws.forEach((w, i) => { const k = Math.round(clamp((p - i) / 6 + .28) * 20) / 20; if (w._k !== k) { w._k = k; w.style.opacity = k; } }); });
+  reads.forEach((o) => { if (!near(o) || !o.ws) return; const p = clamp((y + vh * .98 - o.top) / (vh * .26)) * (o.ws.length + 6); if (p === o.p) return; o.p = p; o.ws.forEach((w, i) => { const k = Math.round(clamp((p - i) / 6 + .55) * 20) / 20; if (w._k !== k) { w._k = k; w.style.opacity = k; } }); });
   if (il && ilWide.matches) {
     const q = +Math.pow(1 - clamp((y + vh * .95 - ilTop) / (vh * .78)), 1.6).toFixed(3);
     if (q !== ilQ) {
@@ -77,7 +77,7 @@ $$('.il-mod').forEach((m, i) => m.style.setProperty('--i', i));
 if (il) new IntersectionObserver(([e]) => il.classList.toggle('rv-on', e.isIntersecting)).observe(il);
 
 /* ---------- 3. reveals: headings rise word by word, blocks tip up into place ---------- */
-const HEADS = 'main h1.page-title, main .m-outcome, main .statement > .hl, main h2.h2, main h2.h2-s, main .cta-title, main .loop-title';
+const HEADS = 'main .statement > .hl, main h2.h2, main h2.h2-s, main .cta-title, main .loop-title';
 const BLOCKS = `.statement:not(:has(> .hl)), .eyebrow, .sec-head .link-u, .page-lede, .m-lede, .page-hero .actions, .m-hero .actions, .m-kicker, .m-name, .fl-full, .fl-stats, .stat-list, .m-glance, .m-stats,
  .page-hero-aside > *, .ctl, .card, .feat-card, .svc-grid > li, .mod-cards > li, .host-card, .host-intro, .ext, .fw-region, .stage-row, .row-link, .fl-side-i, .beyond, .rel-card, .note,
  .seq > li, .fl-journey > li, .sv-scope > li, .ig-card, .cap, .cta-foot, .fl-vig, .diff, .tags, .mx-scroll, .fl-why > div, .ticks > li, .kb-col, .ag-card, .lib-gloss, .prose > *`;
@@ -110,11 +110,11 @@ if (!calm) {
       if (words.has(el)) {
         words.get(el).forEach((w, i) => {
           w.style.opacity = '';
-          w.animate([{ opacity: 0, transform: 'translateY(.5em)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: i * 45, easing: EASE, fill: 'backwards' });
+          w.animate([{ opacity: 0, transform: 'translateY(.28em)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: Math.min(i, 14) * 22, easing: EASE, fill: 'backwards' });
         });
       } else {
         el.style.opacity = '';
-        el.animate([{ opacity: 0, transform: 'perspective(1200px) translateY(48px) rotateX(-9deg)' }, { opacity: 1, transform: 'perspective(1200px)' }], { duration: 950, delay: Math.min(k++, 8) * 70, easing: EASE, fill: 'backwards' });
+        el.animate([{ opacity: 0, transform: 'perspective(1200px) translateY(48px) rotateX(-9deg)' }, { opacity: 1, transform: 'perspective(1200px)' }], { duration: 760, delay: Math.min(k++, 8) * 55, easing: EASE, fill: 'backwards' });
       }
     });
   }, { rootMargin: '0px 0px -6% 0px' });
