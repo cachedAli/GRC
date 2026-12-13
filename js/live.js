@@ -74,6 +74,10 @@ $$('main .card, main .feat-card, main .rel-card, main .host-card, main .sv-scope
   c.prepend(slot(k || (c.matches('.host-card') ? (/cloud/i.test(title) ? 'cloud' : 'servers') : kindFor(title, c.textContent)), c.matches('.rel-card') ? 'rv-slot--side' : 'rv-slot--top'));
   c.classList.add('has-slot');
 });
+// a guide's status line sits with the title it describes, not under the 3D
+$$('.page-hero .gd-status').forEach((g) => $('.page-hero-text', g.parentElement)?.append(g));
+// a sideways table loses its edge fade once scrolled to the end
+$$('.mx-scroll').forEach((m) => { const f = () => m.classList.toggle('is-end', m.scrollLeft + m.clientWidth >= m.scrollWidth - 4); m.addEventListener('scroll', f, { passive: true }); f(); });
 // phone footer: each column folds to its heading, so the footer is one screen, not three
 $$('.footer-cols > div').forEach((col) => {
   const h = $('.footer-h', col), ul = $('ul', col); if (!h || !ul) return;

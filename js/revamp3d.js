@@ -259,7 +259,7 @@ const OBJECT = {
   'ai/capabilities': () => layers(), 'ai/studio': () => pen(), 'ai/trust': () => gate(), ai: () => layers(), platform: () => layers(),
   'services/grc-consulting': () => table(), 'services/regulatory-compliance': () => binder(), 'services/ai-governance': () => gate(), 'services/compliance-automation': () => flow(), 'services/risk-management': () => heatmap(), 'services/cybersecurity-assessment': () => servers(), 'services/policy-documentation': () => pen(), 'services/implementation-integration': () => hub(), 'services/training': () => checklist(), services: () => table(),
   'solutions/compliance': () => evidence(), 'solutions/governance': () => pen(), solutions: () => dashboard(),
-  'resources/evidence-reuse': () => controls(), 'resources/policy-gap-analysis': () => audit(), 'resources/sama-csf-practical-map': () => binder(), 'resources/glossary': () => binder(), resources: () => binder(),
+  'resources/evidence-reuse': () => controls(), 'resources/policy-gap-analysis': () => audit(), 'resources/sama-csf-practical-map': () => checklist(), 'resources/glossary': () => doc({}), resources: () => binder(),
   integrations: () => hub(), hosting: () => servers({ clean: true }), roi: () => dashboard(), terms: () => doc({}), privacy: () => gate(),
 };
 // objects that must be seen from above
