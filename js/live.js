@@ -198,24 +198,26 @@ if (svc) {
     const segs = $$('button', meter), num = $('b', meter);
     const at0 = (i) => svc.getBoundingClientRect().top + scrollY + (svc.offsetHeight - innerHeight) * (.03 + .94 * i / (n - 1));
     segs.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: at0(i), behavior: 'smooth' })));
-    let x = 0, want = 0, at = -1, raf = 0;
+    // three cards are always in view; the highlight walks along them, and from the third card on the row moves one card per step:
+    // the newest card comes in from the right, the oldest leaves on the left
+    let x = 0, want = 0, at = -1, win = -1, raf = 0;
     const ease = (t) => t * t * (3 - 2 * t);
     const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
-    const past = () => cards.forEach((c, j) => c.classList.toggle('is-past', j < at && -x > c.offsetLeft + step() / 2));
     const tick = () => {
-      x += (want - x) * .16; if (Math.abs(want - x) < .3) x = want;
-      grid.style.setProperty('--x', x.toFixed(1) + 'px'); past();
+      x += (want - x) * .14; if (Math.abs(want - x) < .3) x = want;
+      grid.style.setProperty('--x', x.toFixed(1) + 'px');
       raf = x === want ? 0 : requestAnimationFrame(tick);
     };
     const read = () => {
       const on = getComputedStyle(wrap).position === 'sticky';
       svc.classList.toggle('is-js', on);
-      if (!on) { grid.style.removeProperty('--x'); cards.forEach((c) => c.classList.remove('is-on', 'is-past')); at = -1; return; }
+      if (!on) { grid.style.removeProperty('--x'); cards.forEach((c) => c.classList.remove('is-on', 'is-past', 'is-next')); at = win = -1; return; }
       const r = svc.getBoundingClientRect(), p = Math.min(1, Math.max(0, (-r.top / (svc.offsetHeight - innerHeight) - .03) / .94));
       const f = p * (n - 1), k = Math.floor(f), pos = Math.min(n - 1, k + ease(Math.min(1, Math.max(0, (f - k - .2) / .6)))), i = Math.round(pos);
-      const view = wrap.clientWidth - parseFloat(getComputedStyle(wrap).paddingLeft) - parseFloat(getComputedStyle(wrap).paddingRight);
-      want = -Math.min(pos * step(), Math.max(0, grid.scrollWidth - view));
+      const s0 = Math.min(Math.max(0, n - 3), Math.max(0, pos - 2)), w = Math.round(s0);
+      want = -s0 * step();
       if (i !== at) { at = i; num.textContent = String(i + 1).padStart(2, '0'); cards.forEach((c, j) => c.classList.toggle('is-on', j === i)); }
+      if (w !== win) { win = w; cards.forEach((c, j) => { c.classList.toggle('is-past', j < w); c.classList.toggle('is-next', j > w + 2); }); }
       segs.forEach((b, j) => b.style.setProperty('--f', Math.min(1, Math.max(0, pos - j + 1)).toFixed(3)));
       if (!raf) raf = requestAnimationFrame(tick);
     };
