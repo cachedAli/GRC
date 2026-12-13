@@ -403,7 +403,7 @@ html:not([data-light]) :is(.page-hero, .m-hero) :is(.m-glance, .sv-panel, .stat-
 .rv-slot--top::after { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-radial-gradient(circle at 50% 118%, transparent 0 26px, color-mix(in srgb, var(--ai) 12%, transparent) 26px 27px); }
 .host-card .rv-slot--top { margin: -32px -32px 22px; height: 250px; }
 .card.has-slot, .feat-card.has-slot { border-radius: 18px; }
-.svc.has-slot { grid-template-rows: auto auto 1fr auto; }
+.svc.has-slot { grid-template-rows: auto auto 1fr auto; } .svc-runs { min-height: 65px; align-content: flex-start; }
 .mod-card.has-slot { grid-template-rows: auto auto auto 1fr auto; }
 .card.has-slot .card-go { z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; right: 14px; top: 14px; border-radius: 50%; background: rgb(255 255 255 / .85); color: var(--ai); }
 .sv-scope > li.has-slot { padding: 22px; border: 1px solid var(--edge); border-radius: 18px; background: var(--storm-1); overflow: hidden; }
@@ -662,7 +662,7 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
     .rv-side .svc-grid > li { width: min(430px, 31vw); }
     .rv-side .svc .rv-slot--top { height: clamp(120px, 21vh, 250px); }
     .rv-side > .wrap::after { content: ""; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgb(var(--a)), #8CE05A); transform-origin: 0 50%; animation: rv-fill linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
-    @keyframes rv-aside { to { transform: translateX(calc(-100% + min(100vw - 112px, 1328px))); } }
+    @keyframes rv-aside { 0%, 3.5% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.0)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 13.17%, 20.17% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.1667)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 29.83%, 36.83% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.3333)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 46.5%, 53.5% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.5)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 63.17%, 70.17% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.6667)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 79.83%, 86.83% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.8333)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 96.5%, 100% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 1.0)); animation-timing-function: cubic-bezier(.65,0,.35,1); } }
   }
 }
 .cap.has-mini > .rv-slot--mini { width: 100%; height: 128px; margin-bottom: 4px; }
