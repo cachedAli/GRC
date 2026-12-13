@@ -662,7 +662,7 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
     .rv-side .svc-grid > li { width: min(430px, 31vw); }
     .rv-side .svc .rv-slot--top { height: clamp(120px, 21vh, 250px); }
     .rv-side > .wrap::after { content: ""; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgb(var(--a)), #8CE05A); transform-origin: 0 50%; animation: rv-fill linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
-    @keyframes rv-aside { 0%, 3.5% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.0)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 13.17%, 20.17% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.1667)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 29.83%, 36.83% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.3333)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 46.5%, 53.5% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.5)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 63.17%, 70.17% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.6667)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 79.83%, 86.83% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 0.8333)); animation-timing-function: cubic-bezier(.65,0,.35,1); } 96.5%, 100% { transform: translateX(calc((-100% + min(100vw - 112px, 1328px)) * 1.0)); animation-timing-function: cubic-bezier(.65,0,.35,1); } }
+    @keyframes rv-aside { to { transform: translateX(calc(-100% + min(100vw - 112px, 1328px))); } }
   }
 }
 .cap.has-mini > .rv-slot--mini { width: 100%; height: 128px; margin-bottom: 4px; }
@@ -721,3 +721,25 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
 .hero > .rv-stage.is-ready::before { opacity: 0; }
 @media (max-aspect-ratio: 115/100) { .hero > .rv-stage::before { background-image: url(../assets/hall-tall.webp); background-size: cover; } }
 @media print { .hero > .rv-stage { display: none; } }
+
+/* the services gallery when the script leads it: one card on stage at a time, a counter and a bar per card */
+.svc-meter { display: none; }
+@media (min-width: 1041px) {
+  .rv-side.is-js .svc-grid { animation: none; transform: translate3d(var(--x, 0px), 0, 0); will-change: transform; }
+  .rv-side.is-js > .wrap::after { display: none; }
+  .rv-side.is-js .svc-grid > li { transition: opacity .6s var(--spring), transform .7s var(--spring), filter .6s; transform-origin: 50% 100%; }
+  .rv-side.is-js .svc-grid > li:not(.is-on) { opacity: .72; transform: scale(.96); filter: saturate(.75); }
+  .rv-side.is-js .svc-grid > li.is-past { opacity: 0; transform: translateX(-48px) scale(.92); }
+  .rv-side.is-js .svc-grid > li.is-on .card { border-color: rgb(var(--a) / .55); box-shadow: 0 30px 60px -28px rgb(8 60 50 / .35), 0 0 0 1px rgb(var(--a) / .18); transform: translateY(-6px); }
+  .rv-side.is-js .svc-grid > li:hover { opacity: 1; filter: none; }
+  .rv-side.is-js .svc-meter { display: flex; align-items: center; gap: 22px; }
+  @media (max-height: 860px) { .rv-side.is-js .svc .rv-slot--top { height: 15vh; } .rv-side.is-js > .wrap { gap: 12px; } }
+  .svc-meter-n { font: 500 13px/1 var(--font-mono); letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+  .svc-meter-n b { font-weight: 600; font-size: 22px; color: var(--ink, currentColor); letter-spacing: 0; }
+  .svc-meter-bar { flex: 1; display: flex; gap: 6px; }
+  .svc-meter-bar button { flex: 1; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+  .svc-meter-bar i { display: block; height: 4px; border-radius: 4px; background: rgb(var(--a) / .16); overflow: hidden; position: relative; }
+  .svc-meter-bar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--a)), #8CE05A); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+  .svc-meter-bar button:hover i { background: rgb(var(--a) / .3); }
+  .svc-meter-bar button:focus-visible { outline: 2px solid rgb(var(--a)); outline-offset: 2px; border-radius: 4px; }
+}
