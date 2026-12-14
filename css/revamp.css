@@ -652,18 +652,30 @@ main > .section[aria-labelledby="how-title"].section--raised { background: var(-
    22. THE SIDEWAYS GALLERY (home services)
    Pure CSS scroll-driven animation, so it never waits for scripts; other browsers keep the grid.
    ========================================================= */
-@supports (animation-timeline: view()) {
-  @media (min-width: 1041px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
-    main > .rv-side { view-timeline: --side block; height: 340vh; padding-block: 0; overflow: clip; }
-    .rv-side > .wrap { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.2vh, 26px); padding-top: 84px; padding-bottom: 14px; }
-    .rv-side .sec-head { margin: 0; min-height: 0 !important; }
-    .rv-side .rv-slot--head { top: -5vh !important; height: clamp(250px, 36vh, 340px); } .rv-side .statement { font-size: clamp(30px, 4.4vh, 56px); } .rv-side .statement .muted { font-size: 17px; }
-    .rv-side .svc-grid { display: flex; gap: 22px; width: max-content; animation: rv-aside linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
-    .rv-side .svc-grid > li { width: min(430px, 31vw); }
-    .rv-side .svc .rv-slot--top { height: clamp(120px, 21vh, 250px); }
+/* the layout needs only the script (it adds .rv-side); the CSS-only slide is the extra for browsers with scroll timelines */
+@media (min-width: 1041px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  main > .rv-side { height: 340vh; padding-block: 0; overflow: clip; }
+  .rv-side > .wrap { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.2vh, 26px); padding-top: 84px; padding-bottom: 14px; }
+  .rv-side .sec-head { margin: 0; min-height: 0 !important; }
+  .rv-side .rv-slot--head { top: -5vh !important; height: clamp(250px, 36vh, 340px); } .rv-side .statement { font-size: clamp(30px, 4.4vh, 56px); } .rv-side .statement .muted { font-size: 17px; }
+  .rv-side .svc-grid { display: flex; gap: 22px; width: max-content; }
+  .rv-side .svc-grid > li { width: min(430px, 31vw); }
+  .rv-side .svc .rv-slot--top { height: clamp(120px, 21vh, 250px); }
+  @supports (animation-timeline: view()) {
+    main > .rv-side { view-timeline: --side block; }
+    .rv-side .svc-grid { animation: rv-aside linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
     .rv-side > .wrap::after { content: ""; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgb(var(--a)), #8CE05A); transform-origin: 0 50%; animation: rv-fill linear both; animation-timeline: --side; animation-range: contain 4% contain 96%; }
     @keyframes rv-aside { to { transform: translateX(calc(-100% + min(100vw - 112px, 1328px))); } }
   }
+}
+/* short laptop screens (125% scaling and the like): the head's 3D steps aside so three whole cards still fit */
+@media (min-width: 1041px) and (min-height: 560px) and (max-height: 739px) and (prefers-reduced-motion: no-preference) {
+  .rv-side > .wrap { padding-top: 76px; gap: 10px; }
+  .rv-side .rv-slot--head { display: none; }
+  .rv-side .statement { font-size: clamp(22px, 3.8vh, 28px); } .rv-side .statement .muted { font-size: 14.5px; margin-top: 6px; }
+  .rv-side .sec-head--split { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .rv-side.is-js .svc .rv-slot--top { height: 12vh; }
+  .rv-side .svc-grid > li .card { min-height: 0; }
 }
 .cap.has-mini > .rv-slot--mini { width: 100%; height: 128px; margin-bottom: 4px; }
 
